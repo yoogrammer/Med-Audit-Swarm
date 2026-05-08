@@ -1,0 +1,49 @@
+PATIENT RECORD — DEMO CASE
+═══════════════════════════════════════════════════════
+Name: Eleanor Vance  |  Age: 72  |  Sex: Female
+MRN: 2024-MAS-0042  |  Date: 2024-12-15
+Attending: Dr. Sarah Chen, Internal Medicine
+
+CHIEF COMPLAINT:
+Persistent bilateral knee pain for 3 weeks, requesting stronger pain relief.
+Patient reports OTC acetaminophen is no longer effective.
+
+ACTIVE CONDITIONS:
+  • Atrial Fibrillation (chronic, on anticoagulation since 2019)
+  • Chronic Kidney Disease — Stage 3b (eGFR 38 mL/min)
+  • Type 2 Diabetes Mellitus (controlled, A1c 7.1%)
+  • Essential Hypertension (controlled on current regimen)
+  • Osteoarthritis — bilateral knees (progressive)
+  • History of GI bleed (2022, NSAID-related, required hospitalization)
+  • Mild hepatic steatosis
+
+CURRENT MEDICATIONS:
+  1. Warfarin 5mg PO daily (INR target 2.0–3.0, last INR 2.8)
+  2. Aspirin 81mg PO daily (cardioprotection)
+  3. Metformin 500mg PO BID (diabetes)
+  4. Lisinopril 10mg PO daily (hypertension)
+  5. Atorvastatin 40mg PO at bedtime (lipids)
+  6. Omeprazole 20mg PO daily (GI protection)
+
+ALLERGIES:
+  • Penicillin → Anaphylaxis (documented 2015)
+  • Sulfonamides → Maculopapular rash
+
+NEW PRESCRIPTION REQUEST:
+  → Ibuprofen 600mg PO TID for knee pain
+  → Tramadol 50mg PO Q6H PRN for severe breakthrough pain
+
+RELEVANT LAB VALUES (last 30 days):
+  Serum Creatinine: 1.8 mg/dL (elevated)
+  BUN: 32 mg/dL (elevated)
+  eGFR: 38 mL/min (Stage 3b CKD)
+  INR: 2.8 (therapeutic range)
+  A1c: 7.1%
+  ALT: 45 U/L (mildly elevated)
+  AST: 38 U/L (normal)
+  Platelet count: 195,000/µL (normal)
+  Serum Potassium: 4.8 mEq/L (high normal)
+
+NOTES:
+Patient is adamant about wanting Ibuprofen specifically.
+Previous trial of celecoxib caused GI discomfort.
