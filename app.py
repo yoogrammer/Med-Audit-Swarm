@@ -41,6 +41,21 @@ st.markdown("""
     --glow-blue: 0 0 20px rgba(59,130,246,0.3);
 }
 
+div[data-testid="stMetric"] {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 15px 20px;
+    box-shadow: 0 4px 15px rgba(139, 92, 246, 0.08); /* soft purple glow */
+}
+
+.amd-highlight {
+    background: linear-gradient(90deg, #ed1c24, #ff8c00);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-weight: 800;
+}
+
 .stApp {
     background: var(--bg-primary) !important;
     font-family: 'Inter', sans-serif !important;
@@ -172,7 +187,7 @@ for key, default in {
 
 # ── Sidebar ──────────────────────────────────────────────────
 with st.sidebar:
-    st.markdown('<div class="hero-badge">⚡ AMD MI300X Powered</div>', unsafe_allow_html=True)
+    st.markdown('<div class="hero-badge">⚡ <span class="amd-highlight">AMD MI300X</span> Powered</div>', unsafe_allow_html=True)
     st.markdown("## 🛡️ Med-Audit-Swarm")
     st.markdown('<p style="color:#94a3b8;font-size:0.85rem;">Autonomous Clinical Safety Layer</p>', unsafe_allow_html=True)
 
@@ -205,7 +220,7 @@ with st.sidebar:
         </div>
         <div class="metric-row">
             <span class="metric-label">GPU</span>
-            <span class="metric-value">AMD Instinct MI300X</span>
+            <span class="metric-value amd-highlight">AMD Instinct MI300X</span>
         </div>
         <div class="metric-row">
             <span class="metric-label">Model</span>
@@ -222,28 +237,38 @@ with st.sidebar:
 
     # Thought Trace Feed
     st.markdown("### 🧠 Thought Trace")
-    st.markdown('<p style="color:#64748b;font-size:0.75rem;">Live agent reasoning from MI300X</p>', unsafe_allow_html=True)
+    st.markdown('<p style="color:#64748b;font-size:0.75rem;">Live agent reasoning from <span class="amd-highlight">AMD MI300X</span></p>', unsafe_allow_html=True)
 
-    thought_container = st.container(height=350)
-    with thought_container:
-        if st.session_state.thought_lines:
-            lines_html = ""
-            for tl in st.session_state.thought_lines[-50:]:
-                content = tl["content"]
-                css_class = "thought-line"
-                if "Agent:" in content or "agent" in content.lower():
-                    css_class += " thought-agent"
-                elif "Action:" in content or "Tool:" in content:
-                    css_class += " thought-action"
-                lines_html += f'<div class="{css_class}"><span class="thought-ts">[{tl["timestamp"]}]</span> {content}</div>'
-            st.markdown(f'<div class="thought-trace">{lines_html}</div>', unsafe_allow_html=True)
-        else:
-            st.markdown(
-                '<div class="thought-trace" style="text-align:center;padding:40px 12px;color:#484f58;">'
-                '⏳ Waiting for audit to begin…<br><span style="font-size:0.65rem;">Agent reasoning will stream here in real-time</span>'
-                '</div>',
-                unsafe_allow_html=True,
-            )
+    def render_thought_lines(lines, slice_last=None):
+        lines_html = ""
+        for tl in (lines[-slice_last:] if slice_last else lines):
+            content = tl["content"]
+            css_class = "thought-line"
+            if "Agent:" in content or "agent" in content.lower():
+                css_class += " thought-agent"
+            elif "Action:" in content or "Tool:" in content:
+                css_class += " thought-action"
+            lines_html += f'<div class="{css_class}"><span class="thought-ts">[{tl["timestamp"]}]</span> {content}</div>'
+        st.markdown(f'<div class="thought-trace">{lines_html}</div>', unsafe_allow_html=True)
+
+    if st.session_state.audit_result and not st.session_state.get("audit_running", False):
+        with st.expander('🔍 View Raw Agent Reasoning', expanded=False):
+            if st.session_state.thought_lines:
+                render_thought_lines(st.session_state.thought_lines)
+            else:
+                st.markdown("_No logs available._")
+    else:
+        thought_container = st.container(height=350)
+        with thought_container:
+            if st.session_state.thought_lines:
+                render_thought_lines(st.session_state.thought_lines, slice_last=50)
+            else:
+                st.markdown(
+                    '<div class="thought-trace" style="text-align:center;padding:40px 12px;color:#484f58;">'
+                    '⏳ Waiting for audit to begin…<br><span style="font-size:0.65rem;">Agent reasoning will stream here in real-time</span>'
+                    '</div>',
+                    unsafe_allow_html=True,
+                )
 
     st.markdown("---")
     st.markdown(
@@ -378,6 +403,9 @@ if run_clicked and patient_text.strip():
                 result = run_audit(patient_text)
                 st.session_state.audit_result = result
             except Exception as e:
+                import traceback
+                print(f"\\n[!] CRITICAL CREW ERROR: {str(e)}\\n")
+                traceback.print_exc()
                 st.session_state.audit_result = {
                     "extraction": "",
                     "audit": "",
@@ -389,7 +417,10 @@ if run_clicked and patient_text.strip():
 
         start_time = time.time()
         timeout_seconds = 300  # 5 min max to prevent infinite hang
+        from streamlit.runtime.scriptrunner import add_script_run_ctx
+        st.session_state.audit_running = True
         thread = threading.Thread(target=_run_crew, daemon=True)
+        add_script_run_ctx(thread)
         thread.start()
 
         # Poll for updates with timeout guard
@@ -431,6 +462,7 @@ if run_clicked and patient_text.strip():
                 "error": True,
             }
         finally:
+            st.session_state.audit_running = False
             # Always clean up — spinner stops regardless of success or failure
             st.session_state.run_time = time.time() - start_time
             st.session_state.thought_lines = tc.get_lines()
@@ -440,6 +472,49 @@ if run_clicked and patient_text.strip():
             else:
                 progress.progress(100, text="✅ Audit complete!")
             st.rerun()
+
+
+def display_extraction_data(text):
+    if not text:
+        st.markdown("_No extraction data._")
+        return
+        
+    lines = text.split('\n')
+    table_lines = []
+    in_table = False
+    
+    def render_table(lines_to_render):
+        data_lines = [l for l in lines_to_render if not all(c in '|-\n\r \t' for c in l)]
+        if len(data_lines) < 2:
+            st.markdown('\n'.join(lines_to_render))
+            return
+            
+        import pandas as pd
+        import io
+        csv_data = "\n".join(data_lines)
+        try:
+            df = pd.read_csv(io.StringIO(csv_data), sep='|', skipinitialspace=True).dropna(axis=1, how='all')
+            df.columns = df.columns.str.strip()
+            for col in df.columns:
+                if df[col].dtype == 'object':
+                    df[col] = df[col].str.strip()
+            st.dataframe(df, use_container_width=True, hide_index=True)
+        except Exception:
+            st.markdown('\n'.join(lines_to_render))
+
+    for line in lines:
+        if line.strip().startswith('|'):
+            in_table = True
+            table_lines.append(line)
+        else:
+            if in_table:
+                render_table(table_lines)
+                table_lines = []
+                in_table = False
+            st.markdown(line)
+            
+    if in_table:
+        render_table(table_lines)
 
 
 # ── Display Results ──────────────────────────────────────────
@@ -475,13 +550,13 @@ with col_output:
                 has_caution = any(kw in audit_text.upper() for kw in ["CAUTION", "WARNING", "MONITOR"])
 
                 if has_red_flag:
-                    st.error("🔴 **CRITICAL INTERACTIONS DETECTED — DO NOT PRESCRIBE**")
+                    st.markdown('<div style="background-color: #ff4b4b; color: white; padding: 8px 16px; border-radius: 20px; font-weight: bold; display: inline-block; margin-bottom: 15px; box-shadow: var(--glow-red); font-size: 0.9rem;">🔴 CRITICAL INTERACTIONS DETECTED</div>', unsafe_allow_html=True)
                     st.markdown('<div class="red-flag">⚠️ This audit has flagged <strong>dangerous drug interactions</strong> that require immediate clinical review.</div>', unsafe_allow_html=True)
                 elif has_caution:
-                    st.warning("🟡 **CAUTION ALERTS — Review Required**")
+                    st.markdown('<div style="background-color: #f59e0b; color: white; padding: 8px 16px; border-radius: 20px; font-weight: bold; display: inline-block; margin-bottom: 15px; font-size: 0.9rem;">🟡 CAUTION ALERTS — Review Required</div>', unsafe_allow_html=True)
                     st.markdown('<div class="caution-flag">This audit has flagged <strong>moderate-risk interactions</strong> that should be monitored closely.</div>', unsafe_allow_html=True)
                 else:
-                    st.success("🟢 **NO CRITICAL INTERACTIONS FOUND — Prescription appears safe**")
+                    st.markdown('<div style="background-color: #10b981; color: white; padding: 8px 16px; border-radius: 20px; font-weight: bold; display: inline-block; margin-bottom: 15px; box-shadow: var(--glow-green); font-size: 0.9rem;">🟢 NO CRITICAL INTERACTIONS FOUND</div>', unsafe_allow_html=True)
                     st.markdown('<div class="safe-flag">All medication combinations have been verified. Standard monitoring recommended.</div>', unsafe_allow_html=True)
 
                 st.markdown("---")
@@ -509,7 +584,7 @@ with col_output:
                 )
 
             with tab_extract:
-                st.markdown(result.get("extraction", "_No extraction data._"))
+                display_extraction_data(result.get("extraction", ""))
 
             with tab_raw:
                 st.code(result.get("full_output", ""), language="markdown")
@@ -520,7 +595,7 @@ with col_output:
             '<p style="color:var(--text-secondary);font-size:1rem;">Paste a patient record and click '
             '<strong>Run Safety Audit</strong> to begin.</p>'
             '<p style="color:#475569;font-size:0.8rem;margin-top:8px;">The agent swarm will analyze '
-            'drug interactions on AMD MI300X</p>'
+            'drug interactions on <span class="amd-highlight">AMD MI300X</span></p>'
             '</div>',
             unsafe_allow_html=True,
         )
