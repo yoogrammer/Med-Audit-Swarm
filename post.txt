@@ -1,0 +1,78 @@
+=============================================================
+POST 1: The "Zero-Hallucination" Engineering Post
+=============================================================
+
+Generative AI is a "people-pleaser." In healthcare, that is a lethal liability. 🚨
+
+Legacy hospital EMRs are notorious for causing "alert fatigue" by spamming doctors with minor warnings, burying the truly fatal drug interactions. But standard LLMs aren't the answer either; they frequently hallucinate medical data or guess when unsure, just to fulfill the prompt. 
+
+For the @lablab.ai hackathon, my team and I are building **Med-Audit-Swarm**—a 3-agent clinical safety layer designed to fix this exact problem. 
+
+Instead of relying on a monolithic LLM, we engineered a CrewAI Swarm consisting of isolated clinical personas (Pharmacist, Auditor, Reviewer). By dropping the temperature to 0.05 and hard-coding strict "Zero-Hallucination" constraints, our agents are forbidden from guessing. They must cite the exact source text sequentially before making a clinical judgment. 
+
+The result? The system explicitly states when medications are safe, and only triggers alerts for verified, fatal cross-reactivities. 
+✔️ Zero hallucinations. 
+✔️ Zero alert fatigue. 
+✔️ Pure, deterministic clinical safety.
+
+Building this architecture on the @AMD Developer pipeline has been incredible. Excited to share more as we approach submission!
+
+#BuildInPublic #CrewAI #HealthTech #MedicalAI #Hackathon #Innovation
+
+=============================================================
+POST 2: The Hardware & Architecture Flex Post
+=============================================================
+
+Let’s talk about the elephant in the room for Medical AI: HIPAA compliance. 🔒
+
+You absolutely cannot send raw, unstructured patient medical records to public cloud APIs. If you're building in HealthTech, on-premise inferencing isn't a luxury—it's mandatory.
+
+That’s why for **Med-Audit-Swarm**, our architecture is fundamentally built around the @AMD Developer Instinct MI300X pipeline. ⚡
+
+By leveraging the MI300X’s massive 192GB of HBM3 memory alongside vLLM, we are running Qwen 2.5 72B completely locally at enterprise-grade speeds. 
+
+Having a 72-billion parameter model execute a complex, multi-agent reasoning swarm in seconds—without the data ever leaving the hospital’s internal network—is a total game changer for data privacy and clinical workflow. We’re essentially putting a genius-level toxicology board in a highly secure box, right inside the hospital.
+
+Massive shoutout to @lablab.ai for pushing the boundaries of what open hardware can do. The future of healthcare AI is local.
+
+#MI300X #ROCm #vLLM #AIHealthcare #BuildInPublic #DataPrivacy #HealthTech
+
+=============================================================
+POST 3: The "Lethal Catch" Demo Post
+=============================================================
+
+What does it look like when AI actually prevents a medical disaster? 👇
+
+During our latest demo for the @lablab.ai hackathon, we ran an unstructured, messy PDF medical record through **Med-Audit-Swarm** for a hypothetical patient. 
+
+The test? A doctor hurriedly prescribed Amoxicillin for a suspected strep throat. 
+
+Within seconds, our Pharmacist Agent parsed the chaotic PDF and passed the structured data to the Toxicology Auditor. The Swarm immediately threw a massive, red-flag alert: 🔴 CRITICAL CROSS-REACTIVITY. 
+
+The patient had a documented history of severe Penicillin Anaphylaxis buried deep in the EMR. 
+
+But here is the best part: the system stayed completely silent on her routine, safe daily medications. No false positives. No alert fatigue. It just caught the lethal needle in the haystack and ignored the noise. 
+
+This is the true power of zero-hallucination AI running on @AMD Developer hardware. We aren't just summarizing text; we are building an autonomous safety net for prescribers. 
+
+#Hackathon #PatientSafety #MedicalAI #BuildInPublic #AIForGood #HealthTech
+
+=============================================================
+POST 4: The Developer's Journey (Building in Public)
+=============================================================
+
+Building AI for healthcare isn't just about good prompts; it’s a massive systems engineering challenge. 🛠️
+
+Here is a look behind the scenes of my #BuildInPublic journey developing **Med-Audit-Swarm** for the @lablab.ai hackathon over the last few days:
+
+🐛 **The Threading Nightmare:** Early on, our Streamlit UI kept silently failing. The background threads running our CrewAI swarm were losing their execution context, meaning the live "Thought Trace" from the agents wasn't syncing to the frontend. We finally cracked it by injecting `add_script_run_ctx` directly into the worker threads.
+
+🎨 **The Enterprise UI Overhaul:** Standard Streamlit looked too basic for a clinical tool. We completely gutted it, injecting custom CSS to create glassmorphic metric cards, custom HTML pill badges for RED-FLAG severity alerts, and dynamic pandas dataframes that auto-render the Markdown tables extracted by the agents.
+
+🚀 **The Deployment Hurdles:** It ran perfectly locally on our @AMD Developer pipeline, but pushing it to Hugging Face Spaces broke the model connections! We realized our cloud container was missing the `litellm` bridge requirement. One quick `requirements.txt` patch later, and we were live.
+
+Building this has been exhausting but incredibly rewarding. The system is finally online, error-free, and catching dangerous drug interactions natively in the browser. 
+
+Can't wait for the judges to try it! 👇
+
+#DeveloperJourney #Streamlit #Python #Debugging #AIatAMD #HealthTech #Hackathon

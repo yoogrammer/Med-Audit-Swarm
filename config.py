@@ -11,9 +11,9 @@ from crewai import LLM
 load_dotenv()
 
 # ── AMD Developer Cloud Endpoint ────────────────────────────
-AMD_BASE_URL = os.getenv("AMD_BASE_URL", "http://localhost:8000/v1")
-AMD_MODEL_NAME = os.getenv("AMD_MODEL_NAME", "Qwen/Qwen2.5-72B-Instruct")
-AMD_API_KEY = os.getenv("AMD_API_KEY", "EMPTY")
+AMD_BASE_URL = os.getenv("AMD_BASE_URL", "https://api.groq.com/openai/v1")
+AMD_MODEL_NAME = os.getenv("AMD_MODEL_NAME", "llama-3.1-8b-instant")
+AMD_API_KEY = os.getenv("AMD_API_KEY", os.getenv("GROQ_API_KEY", "EMPTY"))
 
 
 def get_llm(temperature: float = 0.1, max_tokens: int = 800) -> LLM:
